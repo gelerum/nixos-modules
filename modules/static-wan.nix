@@ -43,9 +43,19 @@ in
     systemd.network.networks."10-wan" = {
       matchConfig.MACAddress = cfg.macAddress;
       address = cfg.addresses;
-      routes = [
-        { Gateway = cfg.ipv4Gateway; GatewayOnLink = true; }
-      ] ++ lib.optional (cfg.ipv6Gateway != null) { Gateway = cfg.ipv6Gateway; };
+      routes =
+        # Маршрут по умолчанию (IPv4)
+        [ {
+          Gateway = cfg.ipv4Gateway;
+          Destination = "0.0.0.0/0";
+          GatewayOnLink = true;
+        } ]
+        # Добавляем IPv6-маршрут по умолчанию, если указан шлюз
+        ++ lib.optional (cfg.ipv6Gateway != null) {
+          Gateway = cfg.ipv6Gateway;
+          Destination = "::/0";
+          GatewayOnLink = true;
+        };
     };
   };
 }
